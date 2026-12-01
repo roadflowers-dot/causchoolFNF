@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 온라인 랭킹: 누구나 읽기 가능, 형식이 맞는 새 기록만 추가 가능, 수정/삭제 불가
+    match /scores/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['song', 'diff', 'name', 'score', 'acc', 'combo', 'createdAt'])
+        && request.resource.data.song in ['warmup', 'midterm', 'final']
+        && request.resource.data.diff in ['easy', 'normal', 'hard']
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 12
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 5000000
+        && request.resource.data.acc is number
+        && request.resource.data.acc >= 0
+        && request.resource.data.acc <= 100
+        && request.resource.data.combo is int
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
